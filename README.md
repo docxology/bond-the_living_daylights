@@ -67,7 +67,7 @@ Presentation and integration:
 | Module | Role |
 | --- | --- |
 | [`src/the_living_daylights/mission.py`](src/the_living_daylights/mission.py) | Thin adapter implementing the frozen BOND-API `MissionProvider` + the `GADGETS` registry. The only module importing `bond_api`. |
-| [`src/the_living_daylights/manuscript_variables.py`](src/the_living_daylights/manuscript_variables.py) | Hydrates manuscript tokens from `manuscript/config.yaml` + the mission solution; fails loudly on a missing result section or an unresolved placeholder. |
+| [`src/the_living_daylights/manuscript_variables.py`](src/the_living_daylights/manuscript_variables.py) | Hydrates manuscript tokens from `docs/manuscript/config.yaml` + the mission solution; fails loudly on a missing result section or an unresolved placeholder. |
 | [`src/the_living_daylights/figures/plots.py`](src/the_living_daylights/figures/plots.py) | Four deterministic plates: ballistics trajectory, exfil route, glint-vs-range, overwatch nests. |
 
 ## The MissionProvider surface
@@ -136,7 +136,7 @@ them, so none can go stale.
 * [`docs/testing_philosophy.md`](docs/testing_philosophy.md) — the no-mock, real-data, determinism doctrine.
 * [`AGENTS.md`](AGENTS.md) — layer contract and verification.
 * [`TODO.md`](TODO.md) — open work, accepted limitations, and the verification gate.
-* [`manuscript/`](manuscript/) — the paper, its config, and its bibliography.
+* [`docs/manuscript/`](docs/manuscript/) — the paper, its config, and its bibliography.
 
 This tree is a standalone checkout of the PROJECT BOND film package
 `the_living_daylights` (originally `projects/working/bond/the_living_daylights`

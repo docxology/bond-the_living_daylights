@@ -76,7 +76,7 @@ def test_all_manuscript_tokens_are_generated() -> None:
     known = set(variables)
     project_root = Path(__file__).resolve().parent.parent
     missing: list[tuple[str, str]] = []
-    for section in sorted((project_root / "manuscript").glob("[0-9][0-9]_*.md")):
+    for section in sorted((project_root / "docs" / "manuscript").glob("[0-9][0-9]_*.md")):
         for token in re.findall(r"\{\{([A-Z0-9_]+)\}\}", section.read_text(encoding="utf-8")):
             if token not in known:
                 missing.append((section.name, token))

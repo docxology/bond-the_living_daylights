@@ -30,7 +30,7 @@ item below is a hard constraint, not a suggestion.
   `create_autospec` anywhere in `tests/`.
 - **Determinism.** Fixed seeds, no global RNG, no wall-clock in persisted
   artifacts — no exception. `MANUSCRIPT_DATE` is the committed `paper.date`
-  from `manuscript/config.yaml`. Two runs of
+  from `docs/manuscript/config.yaml`. Two runs of
   `scripts/z_generate_manuscript_variables.py` on one interpreter produce a
   byte-identical `output/` tree, and
   `tests/test_regeneration_determinism.py` proves it by running the script
@@ -40,7 +40,7 @@ item below is a hard constraint, not a suggestion.
   coverage percentages live in `_generated/COUNTS.md` and are quoted nowhere
   else — documentation describes the *gate*, not a snapshot.
 - **Parameters in two places, pinned.** `settings.py` is authoritative;
-  `manuscript/config.yaml`'s `mission:` block is a reader-facing echo, and a
+  `docs/manuscript/config.yaml`'s `mission:` block is a reader-facing echo, and a
   test compares them key for key in both directions.
 - **No exemplar lineage.** The tree carries zero `template[_]code_project`
   strings; the fork contract lives in `STANDALONE.md`.
