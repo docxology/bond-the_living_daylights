@@ -31,7 +31,7 @@ touching anything.
    `compute_mission.mission_solution()`. Do not compute a metric in
    `mission.py`, in a script, in a figure, or in the manuscript.
 7. **No hand-authored metrics in prose.** Every number in
-   `manuscript/NN_*.md` is a token produced by
+   `docs/manuscript/NN_*.md` is a token produced by
    `manuscript_variables.generate_variables()`. Do not quote a test count or a
    coverage percentage anywhere except `docs/_generated/COUNTS.md`; describe
    the gate instead.
@@ -53,7 +53,7 @@ touching anything.
 1. Pure logic into the matching `src/the_living_daylights/*.py` (or a new
    module if it is genuinely a new concept).
 2. Parameters into `settings.py` **and** the `mission:` echo in
-   `manuscript/config.yaml` — the mirror test fails until both are updated.
+   `docs/manuscript/config.yaml` — the mirror test fails until both are updated.
 3. Expose the results through `compute_mission.mission_solution()`. A new
    top-level section must also be added to
    `manuscript_variables.REQUIRED_SOLUTION_SECTIONS`.

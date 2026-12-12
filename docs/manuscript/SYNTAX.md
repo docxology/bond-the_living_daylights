@@ -171,5 +171,5 @@ than ship it — a fabricated citation is worse than a missing one.
 
 - [`README.md`](README.md) — what each file in this directory is for.
 - [`AGENTS.md`](AGENTS.md) — agent directives for editing the manuscript.
-- [`../docs/architecture.md`](../docs/architecture.md) — where the numbers come from.
-- [`../docs/agent_instructions.md`](../docs/agent_instructions.md) — the package-wide rules.
+- [`../architecture.md`](../architecture.md) — where the numbers come from.
+- [`../agent_instructions.md`](../agent_instructions.md) — the package-wide rules.

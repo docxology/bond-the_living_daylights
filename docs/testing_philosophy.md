@@ -43,7 +43,7 @@ rather than asserting it:
 No wall-clock value enters a persisted artifact, with no exception.
 `Provenance.wall_time_s` is fixed at 0.0 precisely so an outcome is comparable
 across runs, and `generate_variables()` reads no clock at all — the manuscript's
-date is the committed `paper.date` from `manuscript/config.yaml`.
+date is the committed `paper.date` from `docs/manuscript/config.yaml`.
 
 This is the one place a pinned-input test was actively harmful. The old
 `generate_variables(now=…)` override made every determinism test pass while the
@@ -72,7 +72,7 @@ point the guard would be untestable, and therefore decorative.
 
 The anti-drift checks are held to the same standard:
 
-* `test_all_manuscript_tokens_are_generated` scans the real `manuscript/NN_*.md`
+* `test_all_manuscript_tokens_are_generated` scans the real `docs/manuscript/NN_*.md`
   files, so it fails the moment prose cites a token the code does not produce.
 * `test_config_mission_block_mirrors_settings` compares `config.yaml`'s
   reader-facing `mission:` echo to `settings.py` key for key, and asserts the

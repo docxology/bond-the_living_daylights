@@ -7,7 +7,7 @@ version: "0.1.0"
 # Manuscript (`the_living_daylights/manuscript/`)
 
 Package-wide agent rules live in
-[`../docs/agent_instructions.md`](../docs/agent_instructions.md). This file
+[`../agent_instructions.md`](../agent_instructions.md). This file
 covers **manuscript-specific** editing: what each file is, the token protocol,
 the figure protocol, and the workflow for changing a section.
 
@@ -41,9 +41,9 @@ a sidecar and is never treated as prose.
 `settings.py` changes or the solution is recomputed, and nothing will tell you.
 
 Every metric is a brace-delimited token resolved by
-[`../src/the_living_daylights/manuscript_variables.py`](../src/the_living_daylights/manuscript_variables.py)'s
+[`../../src/the_living_daylights/manuscript_variables.py`](../../src/the_living_daylights/manuscript_variables.py)'s
 `generate_variables()`, which reads `config.yaml` plus
-[`../src/the_living_daylights/compute_mission.py`](../src/the_living_daylights/compute_mission.py)'s
+[`../../src/the_living_daylights/compute_mission.py`](../../src/the_living_daylights/compute_mission.py)'s
 `mission_solution()` — the single place any number in this package is computed.
 
 Adding a token:
@@ -69,7 +69,7 @@ braces — strict resolution rejects the section. Describe it in words.
 
 ## Parameters live in two places, and they are pinned
 
-`../src/the_living_daylights/settings.py` is authoritative. The `mission:` block
+`../../src/the_living_daylights/settings.py` is authoritative. The `mission:` block
 in `config.yaml` is a **reader-facing echo** so someone reading the paper can
 see the parameters without opening the code; nothing reads it at runtime.
 
@@ -80,7 +80,7 @@ parameter to one side without the other fails the suite in either direction.
 ## Figure protocol
 
 Figures are rendered by
-[`../src/the_living_daylights/figures/plots.py`](../src/the_living_daylights/figures/plots.py)
+[`../../src/the_living_daylights/figures/plots.py`](../../src/the_living_daylights/figures/plots.py)
 from the same mission solution the prose reads, so a figure cannot disagree
 with the number beside it. All four are cited from `03_results.md`. Rendering
 is deterministic — the suite renders twice and compares bytes.
@@ -122,13 +122,13 @@ git status --short   # output/ is git-ignored; a clean tree is the determinism c
 - State non-claims explicitly rather than leaving scope implied —
   `07_scope_and_related_work.md` is the model.
 - Never quote a test count or a coverage percentage. Those live only in
-  [`../docs/_generated/COUNTS.md`](../docs/_generated/COUNTS.md); prose
+  [`../_generated/COUNTS.md`](../_generated/COUNTS.md); prose
   describes the gate.
 
 ## See also
 
 - [`README.md`](README.md) — quick orientation for this directory.
 - [`SYNTAX.md`](SYNTAX.md) — Pandoc syntax and the live registries.
-- [`../docs/architecture.md`](../docs/architecture.md) — where every number comes from.
-- [`../docs/agent_instructions.md`](../docs/agent_instructions.md) — package-wide rules.
-- [`../src/the_living_daylights/manuscript_variables.py`](../src/the_living_daylights/manuscript_variables.py) — `generate_variables()`.
+- [`../architecture.md`](../architecture.md) — where every number comes from.
+- [`../agent_instructions.md`](../agent_instructions.md) — package-wide rules.
+- [`../../src/the_living_daylights/manuscript_variables.py`](../../src/the_living_daylights/manuscript_variables.py) — `generate_variables()`.

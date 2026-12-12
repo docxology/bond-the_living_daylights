@@ -1,6 +1,6 @@
 # Results
 
-The deterministic mission solution ([`compute_mission.mission_solution()`](../src/the_living_daylights/compute_mission.py))
+The deterministic mission solution ([`compute_mission.mission_solution()`](../../src/the_living_daylights/compute_mission.py))
 reports every number below; the manuscript never hand-authors a metric.
 
 ## Sniper ballistics
@@ -26,7 +26,7 @@ deterministically. The cellist — observed "cellist", non-hostile — resolves 
 shot. A hostile sentinel with a weapon present, but *not* the authorized asset,
 resolves to **{{ROE_SENTINEL_MODE}}** ({{ROE_SENTINEL_REASON}}): the
 trigger-guard shot disables the threat without an unlawful kill (see
-[`ballistics.engagement_decision`](../src/the_living_daylights/ballistics.py)).
+[`ballistics.engagement_decision`](../../src/the_living_daylights/ballistics.py)).
 
 ## The cello case
 
@@ -35,7 +35,7 @@ the {{CELL_CASE_L_M}} x {{CELL_CASE_W_M}} x {{CELL_CASE_D_M}} m case interior:
 packing returns `{{CELL_FITS}}` using {{CELL_LANES}} lanes, a longest-lane fill
 of {{CELL_PACKED_LENGTH_M}} m, and an areal efficiency of
 {{CELL_EFFICIENCY}}, with a {{CELL_ASSEMBLY_S}} s field assembly time (see
-[`ballistics.pack_cello_case`](../src/the_living_daylights/ballistics.py)).
+[`ballistics.pack_cello_case`](../../src/the_living_daylights/ballistics.py)).
 
 ## Defection-handling protocol
 

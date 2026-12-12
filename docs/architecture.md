@@ -29,7 +29,7 @@ for glint, air temperature and the crack-bang delay, triangulation observers
 and bearings, overwatch eye height / clearance / range / candidate step,
 defection thresholds, terrain seed and geometry, and the `CelloCase` interior.
 Imports only `ballistics` and `optics` (for their dataclasses).
-`manuscript/config.yaml` carries a **reader-facing echo** of these values,
+`docs/manuscript/config.yaml` carries a **reader-facing echo** of these values,
 pinned to this module by
 `tests/test_manuscript_variables.py::test_config_mission_block_mirrors_settings`.
 
@@ -127,10 +127,10 @@ computed; the mission adapter, the manuscript, and the figures are all readers.
 
 ### `manuscript_variables.py` and `figures/plots.py` — presentation
 
-`generate_variables()` maps the solution plus `manuscript/config.yaml` onto the
+`generate_variables()` maps the solution plus `docs/manuscript/config.yaml` onto the
 token map, guarded by `REQUIRED_SOLUTION_SECTIONS` (and accepting an injected
 `solution=` so that guard is testable rather than decorative);
-`resolve_manuscript_tree()` substitutes into `manuscript/NN_*.md` and fails on
+`resolve_manuscript_tree()` substitutes into `docs/manuscript/NN_*.md` and fails on
 any leftover placeholder. `plots.py` renders four plates — ballistics, terrain
 route, glint-vs-range, overwatch nests — from the same solution.
 
@@ -166,7 +166,7 @@ rename or re-signature these.
 ```
 scripts/              →  src/the_living_daylights (mission, manuscript_variables, figures)
 mission.py            →  bond_api (frozen protocol)  +  the pure core
-manuscript_variables  →  compute_mission  +  manuscript/config.yaml
+manuscript_variables  →  compute_mission  +  docs/manuscript/config.yaml
 figures/plots.py      →  compute_mission  +  the pure core
 compute_mission       →  ballistics, optics, countersniper, visibility,
                          defection_protocol, terrain_ops, settings
@@ -183,12 +183,12 @@ core imports `mission`, `manuscript_variables`, or `figures`.
    new one, if it is genuinely a new concept (stdlib + numpy only, full type
    hints, a docstring stating the model and its units).
 2. Put its fixed parameters in `settings.py` **and** echo them in
-   `manuscript/config.yaml`; the mirror test fails until you do both.
+   `docs/manuscript/config.yaml`; the mirror test fails until you do both.
 3. Expose any new number through `compute_mission.mission_solution()`. If it is
    a new top-level section, add it to
    `manuscript_variables.REQUIRED_SOLUTION_SECTIONS`.
 4. Surface it as a token in `manuscript_variables.generate_variables()` and cite
-   the token — never the literal number — in `manuscript/NN_*.md`.
+   the token — never the literal number — in `docs/manuscript/NN_*.md`.
 5. Add a real-data test file (or extend the matching one) under `tests/`, with
    no mocks, covering the happy path, the edge cases, and the error branches.
 6. Re-run the gates (see [`agent_instructions.md`](agent_instructions.md)) and
@@ -200,7 +200,7 @@ core imports `mission`, `manuscript_variables`, or `figures`.
 - The public shape of `MissionProvider` and `GADGETS` is frozen across the suite.
 - Results must be deterministic: fixed seeds, no global RNG, no wall-clock in
   persisted artifacts — no exception. The manuscript's `MANUSCRIPT_DATE` comes
-  from the committed `paper.date` in `manuscript/config.yaml`, not from a clock.
+  from the committed `paper.date` in `docs/manuscript/config.yaml`, not from a clock.
   Bound by `tests/test_regeneration_determinism.py`.
 - No metric may be hand-authored in prose; it must arrive as a token.
 - Everything under `output/` is regenerable and git-ignored.

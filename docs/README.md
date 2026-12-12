@@ -41,5 +41,6 @@ by `manuscript_variables.py`; none is typed into prose.
 * [`../AGENTS.md`](../AGENTS.md) — the package-level layer contract.
 * [`../TODO.md`](../TODO.md) — open work, accepted limitations, and the verification gate.
 * [`../STANDALONE.md`](../STANDALONE.md) — the standalone-fork contract.
-* [`../manuscript/`](../manuscript/) — the paper, its config, and its bibliography.
+* [`manuscript/`](manuscript/) — the paper, its config, its bibliography, and
+  [`MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md).
 * [`../.agents/skills/the-living-daylights/SKILL.md`](../.agents/skills/the-living-daylights/SKILL.md) — the in-repo agent skill descriptor.

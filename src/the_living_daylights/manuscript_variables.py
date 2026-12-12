@@ -1,13 +1,13 @@
 """SNIPER'S NEST — manuscript variable hydration.
 
-Every ``{{TOKEN}}`` in ``manuscript/NN_*.md`` resolves through
-:func:`generate_variables`, which reads ``manuscript/config.yaml`` plus the
+Every ``{{TOKEN}}`` in ``docs/manuscript/NN_*.md`` resolves through
+:func:`generate_variables`, which reads ``docs/manuscript/config.yaml`` plus the
 deterministic mission solution (:func:`~the_living_daylights.compute_mission.mission_solution`).
 Metrics flow through this module so the manuscript cannot drift from execution
 and is never hand-authored in prose.
 
 No wall clock is read here. Every token is a pure function of committed inputs
-(``manuscript/config.yaml``, ``settings.py``, the mission solution) plus the
+(``docs/manuscript/config.yaml``, ``settings.py``, the mission solution) plus the
 running interpreter version, so two regenerations on one interpreter produce
 byte-identical artifacts. ``MANUSCRIPT_DATE`` is the manuscript's *committed*
 date from ``config.yaml``, not the moment of hydration — this module used to
@@ -35,13 +35,13 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -83,7 +83,7 @@ def generate_variables(
     """Compute the ``{{TOKEN}}`` → value mapping for the manuscript.
 
     Args:
-        config_path: Override for ``manuscript/config.yaml``.
+        config_path: Override for ``docs/manuscript/config.yaml``.
         require_outputs: When True (default), require every section of
             :data:`REQUIRED_SOLUTION_SECTIONS` to be present and non-empty in
             the mission solution, so no result token falls back to prose.
@@ -267,7 +267,7 @@ def resolve_manuscript_tree(
     manuscript never renders with raw braces.
     """
     manuscript_dir = (
-        Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "manuscript"
+        Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs" / "manuscript"
     )
     output_dir = (
         Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"

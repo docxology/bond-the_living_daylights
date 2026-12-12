@@ -3,7 +3,7 @@
 ## Mission parameters
 
 All parameters are fixed in the single source of truth
-([`src/the_living_daylights/settings.py`](../src/the_living_daylights/settings.py))
+([`src/the_living_daylights/settings.py`](../../src/the_living_daylights/settings.py))
 and echoed for readers in [`manuscript/config.yaml`](config.yaml); a test pins
 the echo to `settings.py` key for key, so the two cannot drift apart. Every
 value below is read back out of the live mission solution as a token rather
@@ -70,7 +70,7 @@ from typed, documented pure functions. Scripts are thin orchestrators;
 business logic lives in `src/`.
 
 The test count and achieved coverage are not quoted here — they are recorded
-live in [`docs/_generated/COUNTS.md`](../docs/_generated/COUNTS.md), and the
+live in [`docs/_generated/COUNTS.md`](../_generated/COUNTS.md), and the
 gate itself (`--cov-fail-under=90` on `src/`, line *and* branch) is what this
 manuscript claims.
 

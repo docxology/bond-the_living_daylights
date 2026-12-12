@@ -28,7 +28,7 @@ test fails on any placeholder the code does not generate, the hydration gate is
 tested against a solution with each required section removed in turn, and the
 reader-facing parameter echo in `config.yaml` is pinned key-for-key to
 `settings.py`. Test count and achieved coverage live in
-[`docs/_generated/COUNTS.md`](../docs/_generated/COUNTS.md) rather than in this
+[`docs/_generated/COUNTS.md`](../_generated/COUNTS.md) rather than in this
 prose, so no stated figure can outlive the run that produced it.
 
 Two pairs of models cross-check each other, and it is worth being exact about

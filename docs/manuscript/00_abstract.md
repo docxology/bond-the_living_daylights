@@ -48,6 +48,6 @@ independent corroboration. The same caution applies to the terrain cover audit,
 which is a second implementation of one concealment definition.
 
 All results derive from a single deterministic mission solution
-([`src/the_living_daylights/compute_mission.py`](../src/the_living_daylights/compute_mission.py))
+([`src/the_living_daylights/compute_mission.py`](../../src/the_living_daylights/compute_mission.py))
 so the manuscript, the mission report, and the figures can never drift apart.
 Keywords: {{CONFIG_KEYWORDS}}.
