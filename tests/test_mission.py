@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import pytest
+from bond_api.protocol import MissionPlan, ReconRequest, Step, run_mission
 from bond_api.protocol import MissionProvider as Protocol
-from bond_api.protocol import ReconRequest, run_mission
 from bond_api.registry import GadgetRegistry
 
+from the_living_daylights import ballistics, settings
+from the_living_daylights.compute_mission import mission_solution
 from the_living_daylights.mission import GADGETS, MissionProvider, register_gadgets
 
 
@@ -34,6 +37,48 @@ def test_plan_steps() -> None:
     assert plan.steps[0].action == "solve_rifle_zero"
     names = [step.name for step in plan.steps]
     assert {"optics", "countersniper", "verification"} <= set(names)
+
+
+def test_plan_params_agree_with_executed_solution() -> None:
+    """The declared plan must describe the work the outcome actually reports."""
+    provider = MissionProvider()
+    plan = provider.plan(provider.brief())
+    solution = mission_solution()
+    steps = {step.name: step for step in plan.steps}
+    assert steps["defection"].params["stages"] == solution["defection"]["num_stages"]
+    assert steps["conceal"].params["parts"] == tuple(
+        part.name for part in ballistics.disassemble_takedown_rifle()
+    )
+    assert len(steps["conceal"].params["parts"]) == solution["cello_case"]["num_parts"]
+
+
+def test_execute_rejects_empty_reordered_and_renamed_plans() -> None:
+    """execute() must not report success for a plan it did not run."""
+    provider = MissionProvider()
+    canonical = provider.plan(provider.brief())
+
+    with pytest.raises(ValueError, match="at least one step"):
+        provider.execute(MissionPlan(steps=()))
+
+    reordered = tuple(reversed(canonical.steps))
+    with pytest.raises(ValueError, match="canonical plan"):
+        provider.execute(MissionPlan(steps=reordered))
+
+    renamed = canonical.steps[:-1] + (
+        Step(name="conceal", action="pack_wrong_case", params=canonical.steps[-1].params),
+    )
+    with pytest.raises(ValueError, match="canonical plan"):
+        provider.execute(MissionPlan(steps=renamed))
+
+
+def test_provenance_and_brief_track_the_terrain_seed() -> None:
+    """The provenance seed and the determinism constraint share one source."""
+    provider = MissionProvider()
+    brief = provider.brief()
+    determinism = next(c for c in brief.constraints if c.kind == "determinism")
+    assert f"seed {settings.TERRAIN_SEED}" in determinism.detail
+    outcome = provider.execute(provider.plan(brief))
+    assert outcome.provenance.seed == settings.TERRAIN_SEED
 
 
 def test_execute_deterministic_and_provenance() -> None:

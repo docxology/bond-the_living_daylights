@@ -16,8 +16,9 @@
     "terrain operations",
     "deterministic simulation"
   ],
-  "access_right": "restricted",
+  "access_right": "open",
   "license": "MIT",
+  "license_id": "mit",
   "upload_type": "software",
   "version": "0.1.0"
 }

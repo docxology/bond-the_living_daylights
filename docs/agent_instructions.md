@@ -24,9 +24,10 @@ touching anything.
    registry plus `register_gadgets(registry)`. `bond-cli`, the coordinator's
    reconcile pass, and the orchestrator consume these across every package.
    Add depth *inside* the package; never rename or re-signature the surface.
-# zero-mock gate is an AST scan of src/, tests/, scripts/ (tests/test_no_mock_frameworks.py)
+5. **Zero mocking frameworks.** No `unittest.mock`, `MagicMock`, `@patch`,
    `create_autospec`, or `mocker.patch` anywhere in `tests/`. Real data, real
-   computation, deterministically.
+   computation, deterministically. The gate is the AST scan in
+   `tests/test_no_mock_frameworks.py`.
 6. **One source of numbers.** Anything the package reports must come from
    `compute_mission.mission_solution()`. Do not compute a metric in
    `mission.py`, in a script, in a figure, or in the manuscript.
@@ -101,7 +102,7 @@ uv run ruff check src/ scripts/ tests/
 uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
 uv run python scripts/z_generate_manuscript_variables.py
-grep -rn "unittest.mock\|MagicMock\|@patch\|create_autospec" tests/ || echo "no mocks"
+uv run pytest tests/test_no_mock_frameworks.py   # AST scan for mocking frameworks
 rg -n "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**' || echo "no lineage"
 git status --short   # expect clean after the path-scoped commit
 ```
