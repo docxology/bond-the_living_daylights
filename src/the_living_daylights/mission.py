@@ -45,7 +45,6 @@ __all__ = ["GADGETS", "MissionProvider", "register_gadgets"]
 GADGETS = GadgetRegistry()
 
 _PACKAGE_VERSION = settings.PACKAGE_VERSION
-_SEED = 7  # deterministic execution seed (matches the terrain seed)
 
 
 def register_gadgets(registry: GadgetRegistry) -> None:
@@ -115,7 +114,10 @@ class MissionProvider:  # noqa: N801 — class name is fixed by the discovery co
             constraints=(
                 Constraint(
                     kind="determinism",
-                    detail="zero wall-clock, fixed seed 7, no untracked randomness",
+                    detail=(
+                        f"zero wall-clock, fixed seed {settings.TERRAIN_SEED}, "
+                        "no untracked randomness"
+                    ),
                 ),
                 Constraint(
                     kind="rules_of_engagement",
@@ -179,7 +181,7 @@ class MissionProvider:  # noqa: N801 — class name is fixed by the discovery co
                 Step(
                     name="defection",
                     action="assess_defection_risk",
-                    params={"stages": len(brief.objectives)},
+                    params={"stages": len(defection_protocol.koskov_scenario())},
                 ),
                 Step(
                     name="verification",
@@ -189,12 +191,35 @@ class MissionProvider:  # noqa: N801 — class name is fixed by the discovery co
                 Step(
                     name="route", action="plan_exfil_route", params={"seed": settings.TERRAIN_SEED}
                 ),
-                Step(name="conceal", action="pack_cello_case", params={"parts": settings.FILM}),
+                Step(
+                    name="conceal",
+                    action="pack_cello_case",
+                    params={
+                        "parts": tuple(
+                            part.name for part in ballistics.disassemble_takedown_rifle()
+                        )
+                    },
+                ),
             )
         )
 
     def execute(self, plan: MissionPlan) -> MissionOutcome:
-        """Run the plan's domain computations and return a fully-provenanced outcome."""
+        """Run the plan's domain computations and return a fully-provenanced outcome.
+
+        The supplied plan must match the canonical flow declared by :meth:`plan`
+        (step names and actions, in order). An empty, reordered, or renamed plan
+        raises :class:`ValueError` rather than reporting success for work that
+        was never declared.
+        """
+        if not plan.steps:
+            raise ValueError("mission plan must contain at least one step")
+        canonical = tuple((step.name, step.action) for step in self.plan(self.brief()).steps)
+        supplied = tuple((step.name, step.action) for step in plan.steps)
+        if supplied != canonical:
+            raise ValueError(
+                "mission plan does not match the canonical plan() flow: "
+                f"expected {canonical!r}, got {supplied!r}"
+            )
         results = mission_solution()
         results["steps_completed"] = len(plan.steps)
         results["step_names"] = tuple(step.name for step in plan.steps)
@@ -203,7 +228,7 @@ class MissionProvider:  # noqa: N801 — class name is fixed by the discovery co
             results=results,
             provenance=Provenance(
                 package_version=_PACKAGE_VERSION,
-                seed=_SEED,
+                seed=settings.TERRAIN_SEED,
                 input_hash=input_hash(),
                 wall_time_s=0.0,
             ),

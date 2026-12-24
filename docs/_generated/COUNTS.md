@@ -6,12 +6,12 @@
 
 | Metric | Value |
 | --- | --- |
-| Test count | 135 |
+| Test count | 140 |
 | Coverage (line + branch, `src/`) | 99.52% |
 | Coverage gate | `--cov-fail-under=90` |
 | Failures / errors / skips | 0 / 0 / 0 |
 | Mock-framework usages | 0 (enforced by `tests/test_no_mock_frameworks.py`, AST scan of `src/`, `tests/`, `scripts/`) |
-| Python | 3.14.6 |
+| Python | 3.14.10 |
 
 Command used to regenerate:
 

@@ -83,6 +83,27 @@ def test_all_manuscript_tokens_are_generated() -> None:
     assert missing == []
 
 
+def test_manuscript_figure_links_point_at_generated_figures() -> None:
+    """Figure links must resolve to the generator's output from the manuscript tree."""
+    project_root = Path(__file__).resolve().parent.parent
+    manuscript_dir = project_root / "docs" / "manuscript"
+    figures_dir = (project_root / "output" / "figures").resolve()
+    expected = {
+        "ballistics_trajectory.png",
+        "terrain_exfil_route.png",
+        "glint_detection.png",
+        "overwatch_nests.png",
+    }
+    found: set[str] = set()
+    for section in (manuscript_dir / "03_results.md", manuscript_dir / "SYNTAX.md"):
+        text = section.read_text(encoding="utf-8")
+        for target in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text):
+            resolved = (section.parent / target).resolve()
+            assert resolved.parent == figures_dir, (section.name, target, resolved)
+            found.add(resolved.name)
+    assert found == expected
+
+
 def test_resolve_tree_writes_sections() -> None:
     variables = generate_variables()
     out = Path(tempfile.mkdtemp())

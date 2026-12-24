@@ -89,7 +89,7 @@ Every key must exist in [`references.bib`](references.bib). Never write raw
 ## Figure references
 
 ```markdown
-![Zeroed ballistic trajectory and crosswind drift](../output/figures/ballistics_trajectory.png){#fig:ballistics}
+![Zeroed ballistic trajectory and crosswind drift](../../output/figures/ballistics_trajectory.png){#fig:ballistics}
 
 Figure [@fig:ballistics] shows the zeroed trajectory.
 ```

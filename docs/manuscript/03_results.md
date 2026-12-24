@@ -16,7 +16,7 @@ A full-value {{BAL_WIND_MPS}} m/s crosswind deflects the round
 Figure [@fig:ballistics] shows the zeroed trajectory against the sight line
 and the drift curve.
 
-![Zeroed ballistic trajectory and crosswind drift](../output/figures/ballistics_trajectory.png){#fig:ballistics}
+![Zeroed ballistic trajectory and crosswind drift](../../output/figures/ballistics_trajectory.png){#fig:ballistics}
 
 ## Rules of engagement
 
@@ -78,7 +78,7 @@ detects implementation drift only; both encode the same concealment definition,
 so it is not independent corroboration of the model. Figure
 [@fig:terrain] maps the route and its cover points on the concealment field.
 
-![Planned exfil route on the concealment map](../output/figures/terrain_exfil_route.png){#fig:terrain}
+![Planned exfil route on the concealment map](../../output/figures/terrain_exfil_route.png){#fig:terrain}
 
 ## Countersniper optics
 
@@ -106,7 +106,7 @@ construction for any non-parallel pair and the printed value is floating-point
 rounding. It is not a measure of localization accuracy, and no accuracy claim
 rests on it.
 
-![Countersniper optic-glint detection probability vs range](../output/figures/glint_detection.png){#fig:glint}
+![Countersniper optic-glint detection probability vs range](../../output/figures/glint_detection.png){#fig:glint}
 
 ## Overwatch selection
 
@@ -124,7 +124,7 @@ coincide. The selected nest at {{OW_BEST_CELL}} commands the site from
 and {{OW_BEST_COVER}} concealment, scoring {{OW_BEST_SCORE}} (Figure
 [@fig:overwatch]).
 
-![Ranked overwatch nests for the extraction site](../output/figures/overwatch_nests.png){#fig:overwatch}
+![Ranked overwatch nests for the extraction site](../../output/figures/overwatch_nests.png){#fig:overwatch}
 
 ## Evidence verification
 
