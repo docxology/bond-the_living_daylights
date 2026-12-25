@@ -65,19 +65,29 @@ must leave `git status` clean — that is a live determinism check.
 
 ## Render
 
-Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
+The numbered sources under `docs/manuscript/` keep their raw tokens; render the
+hydrated copies in `output/manuscript/` instead. First hydrate from the
+repository root, then run Pandoc from `output/manuscript/` so the figure links
+(`../../output/figures/*.png`) resolve:
 
 ```bash
-cd docs/manuscript
-pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
-  --metadata-file=config.yaml \
-  --citeproc --bibliography=references.bib \
+uv run python scripts/z_generate_manuscript_variables.py
+
+cd output/manuscript
+pandoc --standalone --pdf-engine=xelatex \
+  --metadata-file=../../docs/manuscript/config.yaml \
+  --citeproc --bibliography=../../docs/manuscript/references.bib \
   [0-9][0-9]_*.md -o working-draft.pdf
 ```
 
-Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
-`config.yaml` and `references.bib` in this directory. Output:
-`docs/manuscript/working-draft.pdf`.
+The tracked sidecars stay in `docs/manuscript/` and are addressed through the
+`../../docs/manuscript/` paths above. Hydration is strict: any unresolved
+token fails the generator before Pandoc runs. As a separate check, the resolved
+tree must contain no literal double-brace placeholders.
+
+Prerequisites: a completed hydration run, Pandoc with `--citeproc`, and a
+XeLaTeX installation. Output: `output/manuscript/working-draft.pdf` (git-ignored
+along with the rest of `output/`).
 
 ## Generated output and fixture roles
 

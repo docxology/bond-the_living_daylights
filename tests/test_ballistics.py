@@ -96,6 +96,19 @@ def test_drop_and_time_of_flight() -> None:
         b.time_of_flight(-5.0, V0)
 
 
+def test_drop_and_drift_continue_beyond_ground_plane() -> None:
+    """Long-range drop and drift stay physical past the ~401 m ground cutoff."""
+    short_drop = b.drop_at_range(401.0, V0, projectile=PROJ)
+    long_drop = b.drop_at_range(800.0, V0, projectile=PROJ)
+    assert long_drop < short_drop < 0.0
+    short_drift = b.wind_drift(401.0, 5.0, V0, projectile=PROJ)
+    long_drift = b.wind_drift(800.0, 5.0, V0, projectile=PROJ)
+    assert long_drift > short_drift > 0.0
+    for bad_range in (0.0, -5.0):
+        with pytest.raises(ValueError, match="range_m must be positive"):
+            b.drop_at_range(bad_range, V0, projectile=PROJ)
+
+
 def test_time_of_flight_cannot_beat_vacuum() -> None:
     """A decelerating round is never faster than the drag-free bound R/v0.
 
@@ -274,9 +287,11 @@ def test_sample_at_boundaries() -> None:
     assert b._sample_at(xs, ys, 0.0) == 1.0
     # a degenerate (x1 == x0) span returns the later value rather than dividing by zero
     assert b._sample_at([0.0, 10.0, 10.0], [1.0, 2.0, 3.0], 10.0) == 2.0
-    assert b._sample_at([0.0, 10.0, 10.0], [1.0, 2.0, 3.0], 10.000001) == 3.0
-    # past the last sample returns the last value
-    assert b._sample_at(xs, ys, 99.0) == 4.0
+    # past the last simulated sample is an error, never a silent clamp
+    with pytest.raises(ValueError, match="exceeds simulated trajectory"):
+        b._sample_at([0.0, 10.0, 10.0], [1.0, 2.0, 3.0], 10.000001)
+    with pytest.raises(ValueError, match="exceeds simulated trajectory"):
+        b._sample_at(xs, ys, 99.0)
 
 
 def test_deriv_at_rest_is_free_fall() -> None:

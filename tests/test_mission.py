@@ -10,6 +10,7 @@ from bond_api.registry import GadgetRegistry
 from the_living_daylights import ballistics, settings
 from the_living_daylights.compute_mission import mission_solution
 from the_living_daylights.mission import GADGETS, MissionProvider, register_gadgets
+from the_living_daylights.optics import ScopeSpec
 
 
 def test_isinstance_runtime_checkable_protocol() -> None:
@@ -28,6 +29,35 @@ def test_recon_findings() -> None:
     report = MissionProvider().recon(ReconRequest(goal="recon the extraction site"))
     assert len(report.findings) > 0
     assert any(f.label == "goal" for f in report.findings)
+
+
+def test_recon_reflects_configured_scope_and_projectile() -> None:
+    provider = MissionProvider()
+    original_scope = settings.SCOPE
+    original_projectile = settings.PROJECTILE
+    try:
+        settings.SCOPE = ScopeSpec(
+            magnification=24.0,
+            objective_diameter_mm=72.0,
+            click_unit="moa",
+            click_size=0.25,
+            reticle="mil-hash",
+        )
+        settings.PROJECTILE = ballistics.Projectile(
+            mass_kg=original_projectile.mass_kg,
+            caliber_m=0.0086,
+            drag_coefficient=original_projectile.drag_coefficient,
+            rho_air=original_projectile.rho_air,
+        )
+        report = provider.recon(ReconRequest(goal="recon the extraction site"))
+        findings = {finding.label: finding.detail for finding in report.findings}
+        assert "24x mil-hash riflescope" in findings["optics"]
+        assert "0.25 moa clicks" in findings["optics"]
+        assert "72 mm objective" in findings["optics"]
+        assert "8.6mm service round" in findings["ballistics"]
+    finally:
+        settings.SCOPE = original_scope
+        settings.PROJECTILE = original_projectile
 
 
 def test_plan_steps() -> None:

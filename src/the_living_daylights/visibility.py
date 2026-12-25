@@ -110,10 +110,14 @@ def viewshed(
     eye_height_m: float = EYE_HEIGHT_M,
     clearance_m: float = CLEARANCE_M,
 ) -> tuple[tuple[tuple[int, int], ...], int, float]:
-    """All cells visible from ``observer`` within ``max_range_cells``.
+    """All cells visible from ``observer`` within a Euclidean ``max_range_cells`` radius.
 
-    Deterministic row-major scan. Returns ``(visible_cells, count, fraction)``
-    where the fraction is visible cells over the scanned (in-range) cells.
+    ``max_range_cells`` is a radius in grid cells, matching
+    :func:`rank_overwatch_positions`: cells whose Euclidean distance from the
+    observer exceeds the radius are excluded from the scan and from the
+    fraction's denominator. Deterministic row-major scan. Returns
+    ``(visible_cells, count, fraction)`` where the fraction is visible cells
+    over the scanned (in-range) cells.
     """
     if not grid.in_bounds(*observer):
         raise ValueError(f"observer {observer!r} out of bounds")
@@ -129,8 +133,14 @@ def viewshed(
     c_max = (
         min(grid.n, observer[1] + max_range_cells + 1) if max_range_cells is not None else grid.n
     )
+    radius_sq = max_range_cells * max_range_cells if max_range_cells is not None else None
     for r in range(r_min, r_max):
         for c in range(c_min, c_max):
+            if radius_sq is not None:
+                row_offset = r - observer[0]
+                col_offset = c - observer[1]
+                if row_offset * row_offset + col_offset * col_offset > radius_sq:
+                    continue
             scanned += 1
             visible_flag, _blocker = line_of_sight(
                 grid, observer, (r, c), eye_height_m=eye_height_m, clearance_m=clearance_m
@@ -177,7 +187,8 @@ def rank_overwatch_positions(
     and looking-down advantage, each normalized over the candidate set.
     Positions that cannot see the target score 0 for the visibility term but
     keep their other terms, so the ranking is total and deterministic (ties
-    broken by cell order).
+    broken by cell order). ``max_range_cells`` is a Euclidean radius in cells,
+    matching :func:`viewshed`.
 
     Raises:
         ValueError: if the target is out of bounds or weights do not sum to 1.
