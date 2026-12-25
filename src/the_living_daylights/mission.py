@@ -129,6 +129,8 @@ class MissionProvider:  # noqa: N801 — class name is fixed by the discovery co
     def recon(self, request: ReconRequest) -> ReconReport:
         """Survey the request, the available assets, and the ROE constraint."""
         proj = settings.PROJECTILE
+        scope = settings.SCOPE
+        caliber_mm = proj.caliber_m * 1000.0
         return ReconReport(
             findings=(
                 Finding(label="goal", detail=request.goal),
@@ -138,11 +140,18 @@ class MissionProvider:  # noqa: N801 — class name is fixed by the discovery co
                 ),
                 Finding(
                     label="ballistics",
-                    detail=f"7.62mm service round, BC {proj.ballistic_coefficient:.1f} kg/m^2",
+                    detail=(
+                        f"{caliber_mm:g}mm service round, "
+                        f"BC {proj.ballistic_coefficient:.1f} kg/m^2"
+                    ),
                 ),
                 Finding(
                     label="optics",
-                    detail="10x mil-dot riflescope, 0.1 mrad clicks, 50 mm objective",
+                    detail=(
+                        f"{scope.magnification:g}x {scope.reticle} riflescope, "
+                        f"{scope.click_size:g} {scope.click_unit} clicks, "
+                        f"{scope.objective_diameter_mm:g} mm objective"
+                    ),
                 ),
                 Finding(
                     label="countersniper",

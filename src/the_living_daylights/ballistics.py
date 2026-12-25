@@ -190,13 +190,15 @@ def trajectory(
     max_range: float = 1200.0,
     max_time: float = 4.0,
     projectile: Projectile | None = None,
+    stop_on_ground: bool = True,
 ) -> tuple[list[float], list[float], list[float], list[float]]:
     """Simulate a point-mass trajectory and return parallel downrange arrays.
 
     Returns ``(x, y, z, time)`` lists: downrange, height, lateral offset, and
-    elapsed time. Integration stops at ``max_range``, ``max_time``, or when the
-    round falls below the ground plane. Deterministic: fixed step ``dt``, no
-    randomness.
+    elapsed time. Integration stops at ``max_range``, ``max_time``, or — when
+    ``stop_on_ground`` is true — when the round falls below the ground plane.
+    Pass ``stop_on_ground=False`` to integrate the full envelope for drop and
+    lateral-drift queries. Deterministic: fixed step ``dt``, no randomness.
     """
     if not (v0 > 0):
         raise ValueError("v0 must be positive")
@@ -231,7 +233,7 @@ def trajectory(
         ys.append(state[1])
         zs.append(state[2])
         ts.append(t)
-        if state[1] < -1.5:
+        if stop_on_ground and state[1] < -1.5:
             break
     return xs, ys, zs, ts
 
@@ -284,17 +286,35 @@ def drop_at_range(
 
     Determined by numerical trajectory simulation (gravity + drag) from a
     level departure, so it is the physically integrated drop rather than a
-    ballistic-table lookup. Negative (a drop is below the bore line).
+    ballistic-table lookup. Negative (a drop is below the bore line). The
+    simulation continues past the ground plane so long-range drop remains a
+    physical function of range rather than a clamped last sample.
+
+    Raises:
+        ValueError: if ``range_m`` is not positive or the simulated trajectory
+            does not reach ``range_m``.
     """
+    if not (range_m > 0):
+        raise ValueError("range_m must be positive")
     elev = 0.0
     xs, ys, _zs, _ts = trajectory(
-        v0, elev, rho_air=rho_air, projectile=projectile, max_range=range_m + 10.0
+        v0,
+        elev,
+        rho_air=rho_air,
+        projectile=projectile,
+        max_range=range_m + 10.0,
+        stop_on_ground=False,
     )
     return _sample_at(xs, ys, range_m)
 
 
 def _sample_at(xs: list[float], ys: list[float], target: float) -> float:
-    """Linear-interpolate ``ys`` at downrange ``target`` on sorted ``xs``."""
+    """Linear-interpolate ``ys`` at downrange ``target`` on sorted ``xs``.
+
+    Raises:
+        ValueError: if ``target`` lies beyond the simulated trajectory, so a
+            truncated run is never returned as a value at the requested range.
+    """
     if target <= xs[0]:
         return ys[0]
     for i in range(1, len(xs)):
@@ -304,7 +324,7 @@ def _sample_at(xs: list[float], ys: list[float], target: float) -> float:
             if x1 == x0:
                 return y1
             return y0 + (y1 - y0) * (target - x0) / (x1 - x0)
-    return ys[-1]
+    raise ValueError(f"requested range {target:g} m exceeds simulated trajectory {xs[-1]:.3f} m")
 
 
 def zero_scope(
@@ -333,6 +353,10 @@ def zero_scope(
         xs, ys, _z, _t = trajectory(
             v0, elev, rho_air=rho_air, projectile=projectile, max_range=zero_range + 5.0
         )
+        if xs[-1] < zero_range:
+            # The round hit the ground before reaching the target: a miss low,
+            # not a reason to read the last simulated sample as impact height.
+            return -math.inf
         return _sample_at(xs, ys, zero_range)
 
     # Guard the bisection bracket. impact(elev) is monotone increasing near the
@@ -413,17 +437,25 @@ def wind_drift(
     The bullet is driven toward the wind speed by drag; lateral position is
     integrated along the simulated flight. Convention: positive ``wind_speed``
     (from the right) pushes the bullet left-of-line (negative offset), matching
-    the shooter-is-facing-target sign used by windage holds.
+    the shooter-is-facing-target sign used by windage holds. The simulation
+    continues past the ground plane so long-range lateral drift remains a
+    physical function of range rather than a clamped last sample.
 
     Raises:
-        ValueError: if ``range_m`` is not positive.
+        ValueError: if ``range_m`` is not positive or the simulated trajectory
+            does not reach ``range_m``.
     """
     if not (range_m > 0):
         raise ValueError("range_m must be positive")
     if wind_speed == 0.0:
         return 0.0
     xs, _y, zs, _t = trajectory(
-        v0, 0.0, wind_speed=wind_speed, projectile=projectile, max_range=range_m + 5.0
+        v0,
+        0.0,
+        wind_speed=wind_speed,
+        projectile=projectile,
+        max_range=range_m + 5.0,
+        stop_on_ground=False,
     )
     return _sample_at(xs, zs, range_m)
 

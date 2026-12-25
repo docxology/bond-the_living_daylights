@@ -1,145 +1,77 @@
 # Script Conventions
 
-Orchestration rules and integration patterns for `scripts/` in the `the_living_daylights` exemplar.
+Guidance for `scripts/` in `the_living_daylights` (SNIPER'S NEST). These rules
+match [`AGENTS.md`](AGENTS.md), [`../AGENTS.md`](../AGENTS.md) rule 9, and
+[`../docs/architecture.md`](../docs/architecture.md): scripts are thin
+orchestrators over the pure core and the frozen `MissionProvider` adapter.
 
-## Thin Orchestrator Rules
+## Thin orchestrator rules
 
-Scripts **coordinate** — they never **compute**:
+Scripts parse, call `src/`, and print. They never compute physics, risk scores,
+routes, or manuscript tokens:
 
-```python
-# ✅ CORRECT: Script imports and orchestrates
-from src.optimizer import gradient_descent, quadratic_function, compute_gradient
-from infrastructure.core.logging.utils import get_logger
+- Bootstrap `src/` onto `sys.path` before importing the package.
+- Import from `the_living_daylights`, never `src.*` or an infrastructure
+  package (none exists in this standalone checkout).
+- Use `argparse` for inputs and return an integer exit code from `main()`.
+- Print results with `print()`; there is no logging or progress framework here.
+- Put reusable math and formatting in `src/the_living_daylights/`.
 
-logger = get_logger(__name__)
-
-result = gradient_descent(
-    initial_point=np.array([5.0]),
-    objective_func=quadratic_function,
-    gradient_func=compute_gradient,
-    step_size=0.1,
-)
-logger.info(f"Converged in {result.iterations} iterations")
-```
+Example (the pattern used by `scripts/recon.py`):
 
 ```python
-# ❌ WRONG: Script implements math directly
-def my_gradient_descent(x, lr):
-    for i in range(1000):
-        grad = 2 * x  # Math belongs in src/
-        x = x - lr * grad
-    return x
-```
-
-If you find yourself writing math in `scripts/`, move it to `src/` first.
-
-## Import Patterns
-
-```python
+import argparse
 import sys
 from pathlib import Path
 
-# 1. Standard library imports
-import logging
-import json
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-# 2. Third-party imports
-import numpy as np
-import matplotlib.pyplot as plt
+from bond_api.protocol import ReconRequest
+from the_living_daylights.mission import MissionProvider
 
-# 3. Project source imports (via pythonpath)
-from src.optimizer import gradient_descent, OptimizationResult
 
-# 4. Infrastructure imports (graceful fallback)
-try:
-    from infrastructure.core.logging.utils import get_logger
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run SNIPER'S NEST reconnaissance")
+    parser.add_argument("--goal", default="cover the defection")
+    args = parser.parse_args(argv)
+    report = MissionProvider().recon(ReconRequest(goal=args.goal))
+    print(f"recon goal: {args.goal}")
+    for finding in report.findings:
+        print(f"  [{finding.label}] {finding.detail}")
+    return 0
 
-    logger = get_logger(__name__)
-except ImportError:
-    logger = logging.getLogger(__name__)
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 ```
 
-- Always handle missing infrastructure gracefully with `try/except ImportError`
-- Use explicit imports (not `from module import *`)
+## Output layout
 
-## Output Directory Structure
+The only script that writes artifacts is
+`z_generate_manuscript_variables.py`. Everything it writes is under the
+git-ignored `output/` tree; `--output-root DIR` redirects the whole tree for
+isolated runs:
 
-Scripts must write to the standard output layout:
+| Path | Contents |
+| --- | --- |
+| `output/data/manuscript_variables.json` | Resolved token map |
+| `output/manuscript/NN_*.md` | Token-hydrated manuscript sections |
+| `output/figures/*.png` | Deterministic rendered figures |
 
-```mermaid
-flowchart LR
-    OUT[output/]
-    OUT --> FIG[figures/<br/>Generated plots · PNG · 300 DPI]
-    OUT --> DAT[data/<br/>Numerical results · CSV · NPZ]
-    OUT --> REP[reports/<br/>Analysis reports · JSON · HTML]
-    OUT --> CIT[citations/<br/>Generated citations · BibTeX · APA · MLA]
-    OUT --> LOG[logs/<br/>Pipeline logs]
-    OUT --> DOC[docs/<br/>Generated API documentation]
+## Error handling
 
-    classDef d fill:#0f172a,stroke:#0f172a,color:#fff
-    class OUT,FIG,DAT,REP,CIT,LOG,DOC d
-```
+Let domain `ValueError` exceptions propagate (or catch them only to print an
+actionable message and return a non-zero status). Do not catch broad exceptions
+to hide failures, and do not import a logging or progress framework.
 
-```python
-# Standard output path setup
-project_dir = Path(__file__).parent.parent
-output_dir = project_dir / "output"
+## Verification
 
-figures_dir = output_dir / "figures"
-data_dir = output_dir / "data"
-reports_dir = output_dir / "reports"
+Each CLI is exercised as a real subprocess by `tests/test_scripts_smoke.py`.
+After changing a script, run `uv run python scripts/<name>.py` and
+`uv run pytest tests/test_scripts_smoke.py`.
 
-for d in [figures_dir, data_dir, reports_dir]:
-    d.mkdir(parents=True, exist_ok=True)
-```
+## See also
 
-## Error Handling with Recovery
-
-```python
-try:
-    results = run_analysis()
-except Exception as e:
-    logger.error(f"Analysis failed: {e}")
-    logger.info("Recovery: try running with --verbose for diagnostics")
-    sys.exit(1)
-```
-
-- Log errors with `logger.error()`, never `print()`
-- Provide actionable recovery suggestions
-- Use `sys.exit(1)` for fatal errors, not bare `raise`
-
-## Progress Tracking
-
-```python
-from infrastructure.core.progress import ProgressBar
-
-step_sizes = [0.01, 0.1, 0.5, 1.0]
-
-progress = ProgressBar(total=len(step_sizes), task="Experiments")
-for step_size in step_sizes:
-    result = run_experiment(step_size)
-    progress.update(1)
-progress.finish()
-```
-
-- Use `ProgressBar` for any loop with >3 iterations
-- Set a descriptive `task=` label
-
-## Infrastructure Integration Checklist
-
-Before submitting a new or modified script, verify:
-
-- [ ] All math lives in `src/`, not in the script
-- [ ] Uses `get_logger(__name__)` (not `print()`)
-- [ ] Handles missing infrastructure with `try/except ImportError`
-- [ ] Writes output to standard `output/` subdirectories
-- [ ] Uses `Path` objects (not string concatenation) for file paths
-- [ ] Has progress tracking for long-running loops
-- [ ] Includes error handling with recovery suggestions
-- [ ] Registers generated figures with the manuscript system
-
-## See Also
-
-- [AGENTS.md](AGENTS.md) — Full API reference for all script functions
-- [../src/STYLE.md](../src/STYLE.md) — Style guide for the code scripts import
-- [../docs/architecture.md](../docs/architecture.md) — Thin orchestrator flow diagram
+- [`AGENTS.md`](AGENTS.md) — per-script role table.
+- [`../docs/agent_instructions.md`](../docs/agent_instructions.md) — package rules.
+- [`../docs/architecture.md`](../docs/architecture.md) — layer and dependency map.

@@ -53,9 +53,29 @@ def test_viewshed_flat_full_and_deterministic() -> None:
     grid = _flat_grid(n=7)
     visible, count, fraction = v.viewshed(grid, (3, 3), max_range_cells=3)
     assert fraction == 1.0  # flat terrain: every in-range cell visible
-    assert count == 7 * 7  # 3-cell radius box covers the whole 7x7 grid
+    # Euclidean radius of 3 cells from the centre of a 7x7 grid: 29 cells
+    assert count == 29
+    assert (0, 0) not in visible  # distance sqrt(18) cells > 3
+    assert (0, 1) not in visible  # distance sqrt(10) cells > 3
+    assert (3, 0) in visible  # exactly 3 cells away
     again, count2, _ = v.viewshed(grid, (3, 3), max_range_cells=3)
     assert again == visible and count2 == count
+    full, full_count, full_fraction = v.viewshed(grid, (3, 3))
+    assert (full_count, full_fraction) == (7 * 7, 1.0)
+
+
+def test_viewshed_range_matches_overwatch_geometry() -> None:
+    """Both range-limited surfaces use the same Euclidean cell radius."""
+    grid = _flat_grid(n=7)
+    observer = (3, 3)
+    visible, count, fraction = v.viewshed(grid, observer, max_range_cells=2)
+    assert count == 13
+    assert fraction == 1.0
+    assert (1, 1) not in visible  # square-box corner at sqrt(8) cells
+    assert (3, 1) in visible  # exactly 2 cells away
+    all_cells = tuple((r, c) for r in range(7) for c in range(7))
+    ranked = v.rank_overwatch_positions(grid, observer, all_cells, max_range_cells=2)
+    assert {ranking.cell for ranking in ranked} == set(visible)
 
 
 def test_viewshed_ridge_limits_and_errors() -> None:

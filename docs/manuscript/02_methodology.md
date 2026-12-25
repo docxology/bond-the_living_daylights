@@ -136,7 +136,7 @@ A hostile sniper is found three ways, all deterministic:
 cell's terrain-plus-cover top rises above the linearly interpolated sight ray
 minus a clearance ({{OW_CLEARANCE_M}} m here); the ray runs from
 `elevation + eye height` ({{OW_EYE_HEIGHT_M}} m) at each end. `viewshed`
-collects every cell visible from an observer in a deterministic row-major scan
+collects every cell within a Euclidean radius in a deterministic row-major scan
 and reports the visible count and fraction; viewshed methodology follows the
 terrain-visibility literature [@fisher1996viewshed].
 

@@ -6,8 +6,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Test count | 140 |
-| Coverage (line + branch, `src/`) | 99.52% |
+| Test count | 144 |
+| Coverage (line + branch, `src/`) | 99.53% |
 | Coverage gate | `--cov-fail-under=90` |
 | Failures / errors / skips | 0 / 0 / 0 |
 | Mock-framework usages | 0 (enforced by `tests/test_no_mock_frameworks.py`, AST scan of `src/`, `tests/`, `scripts/`) |
@@ -21,7 +21,7 @@ uv run pytest tests/ --cov=src --cov-fail-under=90
 
 ## Uncovered remainder — the complete list
 
-Two statements and four partial branches, enumerated in full from the run
+Three statements and four partial branches, enumerated in full from the run
 above (`coverage json`) rather than summarised. Each entry names the exact
 line so the list can be checked against the report instead of trusted. The
 `figures/plots.py` `best is None` branch that used to appear here (183→186) is
@@ -31,8 +31,8 @@ line is left uncovered.
 
 | Location | Kind | What it is |
 | --- | --- | --- |
-| `ballistics.py` 304→305, line 305 | branch + line | `_sample_at`'s zero-width-span guard (`x1 == x0`); the RK4 sampler advances downrange every step, so two identical `x` values do not occur on the public paths |
-| `ballistics.py` 383→384, line 384 | branch + line | `capture_zero`'s exact-zero crossing (`diff == 0.0`); a float trajectory sample landing exactly on the sight line |
+| `ballistics.py` 324→325, line 325 | branch + line | `_sample_at`'s zero-width-span guard (`x1 == x0`); the RK4 sampler advances downrange every step, so two identical `x` values do not occur on the public paths |
+| `ballistics.py` 407→408, line 408 | branch + line | `capture_zero`'s exact-zero crossing (`diff == 0.0`); a float trajectory sample landing exactly on the sight line |
 | `terrain_ops.py` 253→268 | branch | Dijkstra's heap running empty rather than reaching the goal — only possible on a disconnected grid |
 | `terrain_ops.py` 268→269, line 269 | branch + line | the unreachable-goal `raise` that the empty-heap exit leads to |
 
