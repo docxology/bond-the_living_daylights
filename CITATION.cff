@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "The Living Daylights: SNIPER'S NEST — Special-Agent Mission Software"
+repository-code: "https://github.com/docxology/bond-the_living_daylights"
 abstract: >-
   A deterministic PROJECT BOND film package modeling The Living Daylights
   (1987): sniper ballistics (rifle zero, windage, rules of engagement, the
