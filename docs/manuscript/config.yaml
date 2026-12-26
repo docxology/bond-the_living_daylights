@@ -79,3 +79,6 @@ mission:
   terrain_seed: 7
   terrain_n: 32
   terrain_cell_size_m: 500.0
+
+files:
+  - standard_compliance_summary.md

@@ -146,3 +146,7 @@ minted. `uv sync` resolves `bond-api` — the frozen protocol dependency — fro
 the vendored copy at `vendor/bond-api/`, because it is not installable from an
 index; [`STANDALONE.md`](STANDALONE.md) records the provenance, the refresh
 command, and the check that runs in this tree's own gate.
+
+## License
+
+This repository is released under the [MIT License](LICENSE).
