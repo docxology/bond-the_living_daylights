@@ -46,14 +46,14 @@ pinned to this module by
   `capture_zero` returns the near and far crossings of that sight line.
 * `drop_at_range`, `time_of_flight` — integrated drop, and a closed-form
   constant-drag-decay flight time.
-* `wind_drift`, `wind_hold_mrad` — lateral crosswind offset and the milliradian
-  hold that cancels it.
+* `wind_drift` returns an offset with the sign of `wind_speed`.
+  `wind_hold_mrad` has the opposite sign for a nonzero offset.
 * `engagement_decision` — the rules-of-engagement precedence chain that yields
   the film's trigger-guard hold.
 * `disassemble_takedown_rifle`, `pack_cello_case`, `assembly_time` — the
-  bottom-left shelf packer that decides whether the takedown rifle hides in a
-  cello case. Placements carry the part they belong to, so a reported slot is
-  always the slot of the part it names.
+  shelf packer processes rectangles from widest to narrowest. Lengths add
+  within each lane, and only the widest item counts toward that lane's
+  width. Placements carry the part they belong to.
 
 ### `optics.py` — the riflescope
 

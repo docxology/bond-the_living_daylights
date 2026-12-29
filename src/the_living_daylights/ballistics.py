@@ -434,12 +434,11 @@ def wind_drift(
 ) -> float:
     """Lateral wind drift (m) at ``range_m`` from a full-value crosswind.
 
-    The bullet is driven toward the wind speed by drag; lateral position is
-    integrated along the simulated flight. Convention: positive ``wind_speed``
-    (from the right) pushes the bullet left-of-line (negative offset), matching
-    the shooter-is-facing-target sign used by windage holds. The simulation
-    continues past the ground plane so long-range lateral drift remains a
-    physical function of range rather than a clamped last sample.
+    The signed offset follows the sign of ``wind_speed``. Positive input gives
+    positive drift, negative input gives negative drift, and zero gives zero.
+    The return value of :func:`wind_hold_mrad` has the opposite sign for
+    nonzero drift. The simulation continues past the ground plane to avoid
+    clamping the result to the last sample.
 
     Raises:
         ValueError: if ``range_m`` is not positive or the simulated trajectory
@@ -600,7 +599,8 @@ def _shelf_pack(
     stable regardless of container iteration order.
 
     Returns ``(fits, placements)`` where each placement carries **the part it
-    belongs to** followed by ``(lane_index, start_x, end_x, used_width)``.
+    belongs to** followed by ``(lane_index, start_x, end_x, outer_y)``.
+    The outer edge is the cumulative width through that lane.
     Placements are emitted in the internal width-descending processing order,
     not the caller's input order, so callers must read the part off the
     placement rather than re-zipping against their own sequence.
@@ -608,31 +608,24 @@ def _shelf_pack(
     if any(not _fits_in(p, case) for p in parts):
         return False, []
     ordered = sorted(parts, key=lambda p: (-p.width_m, p.name))
-    # Each shelf: [filled_length, height(used width), baseline_y]
-    shelves: list[list[float]] = []
+    # The first rectangle in each lane is its widest, because of the sort.
+    # Store filled length and the lane's fixed outer y coordinate.
+    shelves: list[tuple[float, float]] = []
+    used_width = 0.0
     placements: list[tuple[RiflePart, int, float, float, float]] = []
     for part in ordered:
-        placed = False
-        for idx, shelf in enumerate(shelves):
-            filled, height, _y_base = shelf
-            if (
-                filled + part.length_m <= case.interior_length_m + 1e-9
-                and height + part.width_m <= case.interior_width_m + 1e-9
-            ):
-                shelf[0] = filled + part.length_m
-                shelf[1] = height + part.width_m
-                placements.append((part, idx, filled, filled + part.length_m, shelf[1]))
-                placed = True
+        for idx, (filled, outer_y) in enumerate(shelves):
+            end = filled + part.length_m
+            if end <= case.interior_length_m + 1e-9:
+                shelves[idx] = (end, outer_y)
+                placements.append((part, idx, filled, end, outer_y))
                 break
-        if placed:
-            continue
-        # open a new lane on top of the current stack
-        new_y = sum(s[1] for s in shelves)
-        if new_y + part.width_m <= case.interior_width_m + 1e-9:
-            shelves.append([part.length_m, part.width_m, new_y])
-            placements.append((part, len(shelves) - 1, 0.0, part.length_m, new_y + part.width_m))
         else:
-            return False, []
+            used_width += part.width_m
+            if used_width > case.interior_width_m + 1e-9:
+                return False, []
+            shelves.append((part.length_m, used_width))
+            placements.append((part, len(shelves) - 1, 0.0, part.length_m, used_width))
     return True, placements
 
 
@@ -642,9 +635,9 @@ def pack_cello_case(
 ) -> tuple[bool, dict[str, object]]:
     """Determine whether all parts pack into the cello case (deterministic).
 
-    Uses bottom-left shelf packing (see :func:`_shelf_pack`) so long, thin
-    rifle parts can be stacked in parallel lanes across the case's width
-    rather than forced end to end. Each part must also fit the interior
+    Uses bottom-left shelf packing (see :func:`_shelf_pack`). End-to-end
+    rectangles share a lane whose width is their maximum width. The sum of
+    lane widths must fit the case. Each part must also fit the interior
     cross-section on its own.
 
     Returns ``(fits, layout)``. ``layout['parts']`` maps each part's name to

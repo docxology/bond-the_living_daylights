@@ -6,6 +6,11 @@ All notable changes to `bond-the_living_daylights` are documented here. The form
 
 ## [Unreleased]
 
+### Fixed
+
+- Correct the documented sign of `wind_drift` without changing its calculation.
+- Count a shelf's maximum width once when rectangles share a lane.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
