@@ -161,6 +161,9 @@ def test_wind_drift_and_hold() -> None:
     assert drift > 0.05
     hold = b.wind_hold_mrad(300.0, 5.0, V0, projectile=PROJ)
     assert math.isclose(hold, -drift / 300.0 * 1e3)
+    assert hold < 0
+    assert b.wind_drift(300.0, -5.0, V0, projectile=PROJ) == pytest.approx(-drift)
+    assert b.wind_hold_mrad(300.0, -5.0, V0, projectile=PROJ) == pytest.approx(-hold)
 
 
 def test_engagement_decision_modes() -> None:
@@ -338,6 +341,44 @@ def test_fits_in_rejects_oversize_cross_section() -> None:
     assert not b._fits_in(b.RiflePart("too_long", 2.0, 0.1, 0.1), case)
     assert not b._fits_in(b.RiflePart("too_wide", 0.5, 0.9, 0.1), case)
     assert not b._fits_in(b.RiflePart("too_thick", 0.5, 0.1, 0.9), case)
+
+
+def test_shelf_pack_end_to_end_parts_share_one_width() -> None:
+    parts = (b.RiflePart("a", 0.4, 0.1, 0.05), b.RiflePart("b", 0.4, 0.1, 0.05))
+    fits, layout = b.pack_cello_case(parts, b.CelloCase(1.0, 0.15, 0.2))
+    assert fits
+    assert layout["lanes_used"] == 1
+    assert layout["packed_length_m"] == pytest.approx(0.8)
+    assert layout["parts"] == {
+        "a": {"lane": 0, "start_m": 0.0, "end_m": 0.4},
+        "b": {"lane": 0, "start_m": 0.4, "end_m": 0.8},
+    }
+
+
+def test_shelf_pack_sums_only_lane_maxima() -> None:
+    parts = (
+        b.RiflePart("wide", 0.6, 0.10, 0.05),
+        b.RiflePart("narrow", 0.4, 0.08, 0.05),
+        b.RiflePart("next", 0.7, 0.05, 0.05),
+    )
+    fits, layout = b.pack_cello_case(parts, b.CelloCase(1.0, 0.15, 0.2))
+    assert fits
+    assert layout["lanes_used"] == 2
+    assert layout["packed_length_m"] == pytest.approx(1.0)
+    assert not b.pack_cello_case(parts, b.CelloCase(1.0, 0.14, 0.2))[0]
+
+
+def test_shelf_pack_reports_fixed_lane_edges() -> None:
+    parts = (
+        b.RiflePart("a", 0.7, 0.2, 0.05),
+        b.RiflePart("b", 0.6, 0.1, 0.05),
+        b.RiflePart("c", 0.4, 0.08, 0.05),
+        b.RiflePart("d", 0.3, 0.05, 0.05),
+    )
+    fits, placements = b._shelf_pack(parts, b.CelloCase(1.0, 0.3, 0.1))
+    assert fits
+    assert [slot[1] for slot in placements] == [0, 1, 1, 0]
+    assert [slot[4] for slot in placements] == pytest.approx([0.2, 0.3, 0.3, 0.2])
 
 
 def test_shelf_pack_runs_out_of_width() -> None:
